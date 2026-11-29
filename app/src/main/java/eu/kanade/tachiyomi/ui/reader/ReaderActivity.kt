@@ -55,6 +55,7 @@ import eu.kanade.domain.base.BasePreferences
 import eu.kanade.presentation.reader.AutoScrollDialog
 import eu.kanade.presentation.reader.DisplayRefreshHost
 import eu.kanade.presentation.reader.OrientationSelectDialog
+import eu.kanade.presentation.reader.ReaderBubbleOverlay
 import eu.kanade.presentation.reader.ReaderContentOverlay
 import eu.kanade.presentation.reader.ReaderPageActionsDialog
 import eu.kanade.presentation.reader.ReaderPageIndicator
@@ -460,6 +461,40 @@ class ReaderActivity : BaseActivity() {
             ReaderPreferences.ColorFilterMode.getOrNull(colorOverlayMode)?.second
         }
 
+        ReaderBubbleOverlay(
+            visible = state.bubbleModeEnabled && !state.menuVisible,
+            isAnalyzing = state.isAnalyzingBubbles,
+            bubbleBitmap = state.currentBubbleBitmap,
+            currentBubbleIndex = state.currentBubbleIndex,
+            totalBubbles = state.currentPageBubbles.size,
+            onNext = {
+                if (!viewModel.nextBubble()) {
+                    val currentIndex = (state.currentPage - 1).coerceAtLeast(0)
+                    if (currentIndex + 1 < state.totalPages) {
+                        moveToPageIndex(currentIndex + 1)
+                    } else if (state.viewerChapters?.nextChapter != null) {
+                        loadNextChapter()
+                    }
+                }
+            },
+            onPrevious = {
+                if (!viewModel.previousBubble()) {
+                    val currentIndex = (state.currentPage - 1).coerceAtLeast(0)
+                    if (currentIndex > 0) {
+                        moveToPageIndex(currentIndex - 1)
+                    } else if (state.viewerChapters?.prevChapter != null) {
+                        loadPreviousChapter()
+                    }
+                }
+            },
+            onOpenMenu = { setMenuVisibility(true) },
+            onExitBubbleMode = {
+                if (state.bubbleModeEnabled) {
+                    viewModel.toggleBubbleMode()
+                }
+            },
+        )
+
         ReaderContentOverlay(
             brightness = state.brightnessOverlayValue,
             color = colorOverlay.takeIf { colorOverlayEnabled },
@@ -535,6 +570,12 @@ class ReaderActivity : BaseActivity() {
             cropEnabled = cropEnabled,
             onClickCropBorder = {
                 val enabled = viewModel.toggleCropBorders()
+                menuToggleToast?.cancel()
+                menuToggleToast = toast(if (enabled) MR.strings.on else MR.strings.off)
+            },
+            bubbleModeEnabled = state.bubbleModeEnabled,
+            onClickBubbleMode = {
+                val enabled = viewModel.toggleBubbleMode()
                 menuToggleToast?.cancel()
                 menuToggleToast = toast(if (enabled) MR.strings.on else MR.strings.off)
             },

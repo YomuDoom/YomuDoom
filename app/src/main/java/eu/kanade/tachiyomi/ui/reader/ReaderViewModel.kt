@@ -1,9 +1,14 @@
 package eu.kanade.tachiyomi.ui.reader
 
 import android.app.Application
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
+import android.util.LruCache
 import androidx.annotation.IntRange
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -25,6 +30,9 @@ import eu.kanade.tachiyomi.data.saver.ImageSaver
 import eu.kanade.tachiyomi.data.saver.Location
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.online.HttpSource
+import eu.kanade.tachiyomi.ui.reader.bubble.BubbleDetector
+import eu.kanade.tachiyomi.ui.reader.bubble.BubbleRect
+import eu.kanade.tachiyomi.ui.reader.bubble.HeuristicBubbleDetector
 import eu.kanade.tachiyomi.ui.reader.loader.ChapterLoader
 import eu.kanade.tachiyomi.ui.reader.loader.DownloadPageLoader
 import eu.kanade.tachiyomi.ui.reader.model.InsertPage
@@ -43,6 +51,7 @@ import eu.kanade.tachiyomi.util.storage.DiskUtil
 import eu.kanade.tachiyomi.util.storage.cacheImageDir
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -230,6 +239,16 @@ class ReaderViewModel @JvmOverloads constructor(
     private val incognitoMode: Boolean by lazy { getIncognitoState.await(manga?.source) }
     private val downloadAheadAmount = downloadPreferences.autoDownloadWhileReading.get()
 
+    private val bubbleDetector: BubbleDetector = HeuristicBubbleDetector()
+    private val bubbleCache = LruCache<String, CachedPageBubbles>(4)
+    private var bubbleAnalyzeJob: Job? = null
+    private var activeBubblePage: ReaderPage? = null
+
+    private data class CachedPageBubbles(
+        val bitmap: Bitmap,
+        val bubbles: List<BubbleRect>,
+    )
+
     init {
         // To save state
         state.map { it.viewerChapters?.currChapter }
@@ -243,6 +262,29 @@ class ReaderViewModel @JvmOverloads constructor(
                     currentChapter.requestedPage = currentChapter.chapter.last_page_read
                 }
                 chapterId = currentChapter.chapter.id!!
+            }
+            .launchIn(viewModelScope)
+
+        readerPreferences.bubbleModeEnabled.changes()
+            .onEach { enabled ->
+                mutableState.update {
+                    if (enabled) {
+                        it.copy(bubbleModeEnabled = true)
+                    } else {
+                        it.copy(
+                            bubbleModeEnabled = false,
+                            isAnalyzingBubbles = false,
+                            currentPageBubbles = emptyList(),
+                            currentBubbleIndex = 0,
+                            currentBubbleBitmap = null,
+                        )
+                    }
+                }
+                if (enabled) {
+                    activeBubblePage?.let(::loadBubblesForPage)
+                } else {
+                    bubbleAnalyzeJob?.cancel()
+                }
             }
             .launchIn(viewModelScope)
     }
@@ -445,6 +487,11 @@ class ReaderViewModel @JvmOverloads constructor(
         // InsertPage doesn't change page progress
         if (page is InsertPage) {
             return
+        }
+
+        activeBubblePage = page
+        if (state.value.bubbleModeEnabled) {
+            loadBubblesForPage(page)
         }
 
         val selectedChapter = page.chapter
@@ -949,6 +996,169 @@ class ReaderViewModel @JvmOverloads constructor(
         }
     }
 
+    fun toggleBubbleMode(): Boolean {
+        return readerPreferences.bubbleModeEnabled.toggle()
+    }
+
+    /**
+     * Advances to the next speech bubble on the current page.
+     * Returns `true` if advanced within the current page, or `false` if the caller should advance to the next page.
+     */
+    fun nextBubble(): Boolean {
+        val currentState = state.value
+        val bubbles = currentState.currentPageBubbles
+        val nextIndex = currentState.currentBubbleIndex + 1
+        if (nextIndex >= bubbles.size) {
+            return false
+        }
+        val page = activeBubblePage ?: return false
+        val cached = bubbleCache.get(pageCacheKey(page)) ?: return false
+        val cropped = cropBubbleBitmap(cached.bitmap, bubbles[nextIndex])
+        mutableState.update {
+            it.copy(
+                currentBubbleIndex = nextIndex,
+                currentBubbleBitmap = cropped,
+            )
+        }
+        return true
+    }
+
+    /**
+     * Moves back to the previous speech bubble on the current page.
+     * Returns `true` if moved within the current page, or `false` if the caller should go to the previous page.
+     */
+    fun previousBubble(): Boolean {
+        val currentState = state.value
+        val bubbles = currentState.currentPageBubbles
+        val prevIndex = currentState.currentBubbleIndex - 1
+        if (prevIndex < 0 || bubbles.isEmpty()) {
+            return false
+        }
+        val page = activeBubblePage ?: return false
+        val cached = bubbleCache.get(pageCacheKey(page)) ?: return false
+        val cropped = cropBubbleBitmap(cached.bitmap, bubbles[prevIndex])
+        mutableState.update {
+            it.copy(
+                currentBubbleIndex = prevIndex,
+                currentBubbleBitmap = cropped,
+            )
+        }
+        return true
+    }
+
+    private fun loadBubblesForPage(page: ReaderPage) {
+        bubbleAnalyzeJob?.cancel()
+        val key = pageCacheKey(page)
+        val cached = bubbleCache.get(key)
+        if (cached != null) {
+            val firstCrop = cached.bubbles.firstOrNull()?.let { cropBubbleBitmap(cached.bitmap, it) }
+            mutableState.update {
+                it.copy(
+                    isAnalyzingBubbles = false,
+                    currentPageBubbles = cached.bubbles,
+                    currentBubbleIndex = 0,
+                    currentBubbleBitmap = firstCrop,
+                )
+            }
+            preanalyzeNextPage(page)
+            return
+        }
+
+        mutableState.update {
+            it.copy(
+                isAnalyzingBubbles = true,
+                currentPageBubbles = emptyList(),
+                currentBubbleIndex = 0,
+                currentBubbleBitmap = null,
+            )
+        }
+
+        bubbleAnalyzeJob = viewModelScope.launchIO {
+            val result = analyzePageBubbles(page)
+            if (activeBubblePage !== page || !state.value.bubbleModeEnabled) return@launchIO
+
+            if (result != null) {
+                val firstCrop = result.bubbles.firstOrNull()?.let { cropBubbleBitmap(result.bitmap, it) }
+                mutableState.update {
+                    it.copy(
+                        isAnalyzingBubbles = false,
+                        currentPageBubbles = result.bubbles,
+                        currentBubbleIndex = 0,
+                        currentBubbleBitmap = firstCrop,
+                    )
+                }
+                preanalyzeNextPage(page)
+            } else {
+                mutableState.update {
+                    it.copy(
+                        isAnalyzingBubbles = false,
+                        currentPageBubbles = emptyList(),
+                        currentBubbleIndex = 0,
+                        currentBubbleBitmap = null,
+                    )
+                }
+            }
+        }
+    }
+
+    private fun preanalyzeNextPage(currentPage: ReaderPage) {
+        val nextPage = currentPage.chapter.pages?.getOrNull(currentPage.index + 1) ?: return
+        if (bubbleCache.get(pageCacheKey(nextPage)) != null) return
+        viewModelScope.launchIO {
+            analyzePageBubbles(nextPage)
+        }
+    }
+
+    private suspend fun analyzePageBubbles(page: ReaderPage): CachedPageBubbles? {
+        val key = pageCacheKey(page)
+        bubbleCache.get(key)?.let { return it }
+
+        val finalState = page.statusFlow.first { it is Page.State.Ready || it is Page.State.Error }
+        if (finalState !is Page.State.Ready) return null
+
+        val streamProvider = page.stream ?: return null
+        val bitmap = decodeSampledBitmap(streamProvider) ?: return null
+        val isRtl = ReadingMode.fromPreference(getMangaReadingMode()) != ReadingMode.LEFT_TO_RIGHT
+        val bubbles = bubbleDetector.detect(bitmap, isRtl)
+        val cached = CachedPageBubbles(bitmap, bubbles)
+        bubbleCache.put(key, cached)
+        return cached
+    }
+
+    private fun decodeSampledBitmap(streamProvider: () -> java.io.InputStream): Bitmap? {
+        return try {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            streamProvider().use { BitmapFactory.decodeStream(it, null, bounds) }
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+
+            var sampleSize = 1
+            while (bounds.outWidth / sampleSize > 2048 || bounds.outHeight / sampleSize > 3072) {
+                sampleSize *= 2
+            }
+            val opts = BitmapFactory.Options().apply {
+                inSampleSize = sampleSize
+                inPreferredConfig = Bitmap.Config.ARGB_8888
+            }
+            streamProvider().use { BitmapFactory.decodeStream(it, null, opts) }
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    private fun cropBubbleBitmap(pageBitmap: Bitmap, rect: BubbleRect): ImageBitmap? {
+        return try {
+            val px = rect.toPixelRect(pageBitmap.width, pageBitmap.height)
+            if (px.width() <= 0 || px.height() <= 0) return null
+            Bitmap.createBitmap(pageBitmap, px.left, px.top, px.width(), px.height()).asImageBitmap()
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    private fun pageCacheKey(page: ReaderPage): String {
+        return "${page.chapter.chapter.id}_${page.index}"
+    }
+
     @Immutable
     data class State(
         val manga: Manga? = null,
@@ -964,6 +1174,11 @@ class ReaderViewModel @JvmOverloads constructor(
         val dialog: Dialog? = null,
         val menuVisible: Boolean = false,
         @IntRange(from = -100, to = 100) val brightnessOverlayValue: Int = 0,
+        val bubbleModeEnabled: Boolean = false,
+        val isAnalyzingBubbles: Boolean = false,
+        val currentPageBubbles: List<BubbleRect> = emptyList(),
+        val currentBubbleIndex: Int = 0,
+        val currentBubbleBitmap: ImageBitmap? = null,
     ) {
         val currentChapter: ReaderChapter?
             get() = viewerChapters?.currChapter

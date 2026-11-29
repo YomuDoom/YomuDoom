@@ -1,5 +1,21 @@
 # YomuDoom Changelog
 
+## 0.21.16
+
+### Português (Brasil)
+
+- Adiciona o **Modo Balão** no leitor de mangás:
+  - Detecção on-device de painéis e balões de fala com ordenação automática de leitura (RTL para mangás e LTR para HQs).
+  - Exibição ampliada do balão atual em overlay animado, avançando para o próximo balão (e próxima página/capítulo) a cada toque na tela.
+  - Botão de atalho na barra inferior do leitor para ativar/desativar o modo rapidamente.
+
+### English
+
+- Adds **Bubble Mode** to the manga reader:
+  - On-device panel and speech bubble detection with automatic reading-order sorting (RTL for manga, LTR for comics).
+  - Enlarged animated bubble overlay that advances to the next bubble (and next page/chapter) on each tap.
+  - Quick toggle button in the reader bottom bar.
+
 ## 0.21.15
 
 ### Português (Brasil)

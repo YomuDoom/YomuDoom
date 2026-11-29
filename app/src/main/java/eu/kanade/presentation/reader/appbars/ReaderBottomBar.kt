@@ -3,8 +3,10 @@ package eu.kanade.presentation.reader.appbars
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChatBubble
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -27,6 +29,8 @@ fun ReaderBottomBar(
     onClickOrientation: () -> Unit,
     cropEnabled: Boolean,
     onClickCropBorder: () -> Unit,
+    bubbleModeEnabled: Boolean,
+    onClickBubbleMode: () -> Unit,
     autoScrollAvailable: Boolean,
     autoScrollRunning: Boolean,
     onClickAutoScroll: () -> Unit,
@@ -57,6 +61,13 @@ fun ReaderBottomBar(
             Icon(
                 painter = painterResource(if (cropEnabled) R.drawable.ic_crop_24dp else R.drawable.ic_crop_off_24dp),
                 contentDescription = stringResource(MR.strings.pref_crop_borders),
+            )
+        }
+
+        IconButton(onClick = onClickBubbleMode) {
+            Icon(
+                imageVector = if (bubbleModeEnabled) Icons.Filled.ChatBubble else Icons.Outlined.ChatBubbleOutline,
+                contentDescription = "Modo balão",
             )
         }
 
