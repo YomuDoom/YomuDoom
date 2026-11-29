@@ -576,8 +576,12 @@ class ReaderActivity : BaseActivity() {
             bubbleModeEnabled = state.bubbleModeEnabled,
             onClickBubbleMode = {
                 val enabled = viewModel.toggleBubbleMode()
-                menuToggleToast?.cancel()
-                menuToggleToast = toast(if (enabled) MR.strings.on else MR.strings.off)
+                if (enabled) {
+                    setMenuVisibility(false)
+                } else {
+                    menuToggleToast?.cancel()
+                    menuToggleToast = toast(MR.strings.off)
+                }
             },
             autoScrollAvailable = state.viewer is WebtoonViewer,
             autoScrollRunning = autoScrollRunning,

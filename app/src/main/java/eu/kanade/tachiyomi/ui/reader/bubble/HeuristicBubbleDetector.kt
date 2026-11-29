@@ -56,7 +56,15 @@ class HeuristicBubbleDetector : BubbleDetector {
         val panels = detectPanels(luma, w, h, isRtl)
         val rawBubbles = detectSpeechBubbles(luma, w, h)
         val mergedBubbles = deduplicateBubbles(rawBubbles)
-        return sortReadingOrder(mergedBubbles, panels, isRtl)
+        val ordered = sortReadingOrder(mergedBubbles, panels, isRtl)
+        if (ordered.isNotEmpty()) return ordered
+
+        // Fallback to detected panels if no speech bubbles passed the filter
+        return if (panels.size > 1) {
+            panels
+        } else {
+            emptyList()
+        }
     }
 
     private fun detectPanels(
@@ -329,7 +337,7 @@ class HeuristicBubbleDetector : BubbleDetector {
 
                 val boxArea = bw * bh
                 val whiteFillRatio = count.toFloat() / boxArea.toFloat()
-                if (whiteFillRatio < 0.38f) continue
+                if (whiteFillRatio < 0.30f) continue
 
                 // Verify the interior contains dark ink (text) and isn't an empty white margin
                 var darkPixels = 0
@@ -350,7 +358,7 @@ class HeuristicBubbleDetector : BubbleDetector {
                 }
                 val innerArea = ((iRight - iLeft + 1) * (iBottom - iTop + 1)).coerceAtLeast(1)
                 val darkRatio = darkPixels.toFloat() / innerArea.toFloat()
-                if (darkRatio < 0.015f || darkRatio > 0.55f) continue
+                if (darkRatio < 0.004f || darkRatio > 0.60f) continue
 
                 bubbles.add(
                     BubbleRect(
@@ -429,9 +437,9 @@ class HeuristicBubbleDetector : BubbleDetector {
 
     private companion object {
         const val MAX_ANALYSIS_WIDTH = 420
-        const val GUTTER_WHITE_LUMA = 236
-        const val GUTTER_BLACK_LUMA = 18
-        const val BUBBLE_WHITE_LUMA = 220
-        const val TEXT_DARK_LUMA = 145
+        const val GUTTER_WHITE_LUMA = 230
+        const val GUTTER_BLACK_LUMA = 22
+        const val BUBBLE_WHITE_LUMA = 195
+        const val TEXT_DARK_LUMA = 155
     }
 }

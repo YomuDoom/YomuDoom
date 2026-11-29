@@ -1,5 +1,19 @@
 # YomuDoom Changelog
 
+## 0.21.17
+
+### Português (Brasil)
+
+- Aprimora o **Modo Balão** no leitor:
+  - Fecha automaticamente os menus do leitor ao ativar o Modo Balão, exibindo o balão ampliado imediatamente.
+  - Ajusta os limiares do detector para scans comprimidos e textos curtos, com fallback automático para os quadros em ordem de leitura quando não houver balões isolados.
+
+### English
+
+- Improves **Bubble Mode** in the reader:
+  - Automatically closes reader menus when enabling Bubble Mode so the enlarged bubble overlay appears immediately.
+  - Tunes detector thresholds for compressed scans and short text, with automatic panel fallback in reading order when no isolated bubbles are found.
+
 ## 0.21.16
 
 ### Português (Brasil)
