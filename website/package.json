@@ -38,7 +38,7 @@
     "react-server-dom-webpack": "19.2.8",
     "tailwindcss": "4.2.1",
     "typescript": "5.9.3",
-    "typescript-eslint": "8.59.3",
+    "typescript-eslint": "8.74.0",
     "vinext": "1.4.2",
     "vite": "8.3.5",
     "wrangler": "4.92.0"
