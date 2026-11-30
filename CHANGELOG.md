@@ -1,5 +1,19 @@
 # YomuDoom Changelog
 
+## 0.21.19
+
+### Português (Brasil)
+
+- Reformula o **Modo Balão** com validação por OCR e animação no lugar:
+  - Valida cada balão com ML Kit Text Recognition offline, eliminando falsos positivos em áreas sem texto e separando balões colados em ordem fiel de mangá.
+  - Exibe o balão crescendo suavemente na sua própria posição original sobre a página, mantendo o contexto ao redor.
+
+### English
+
+- Reworks **Bubble Mode** with offline OCR validation and in-place growth animation:
+  - Validates each bubble with on-device ML Kit Text Recognition, eliminating non-text false positives and splitting compound bubbles in true manga reading order.
+  - Smoothly grows the active bubble in-place over its original position on the page.
+
 ## 0.21.18
 
 ### Português (Brasil)

@@ -11,8 +11,18 @@ import kotlin.math.roundToInt
  */
 class HeuristicBubbleDetector : BubbleDetector {
 
-    override fun detect(bitmap: Bitmap, isRtl: Boolean): List<BubbleRect> {
-        if (bitmap.width < 32 || bitmap.height < 32) return emptyList()
+    override suspend fun detect(bitmap: Bitmap, isRtl: Boolean): List<BubbleRect> {
+        val (panels, bubbles) = detectPanelsAndWhiteBubbles(bitmap, isRtl)
+        return sortReadingOrder(bubbles, panels, isRtl)
+    }
+
+    internal fun detectPanelsAndWhiteBubbles(
+        bitmap: Bitmap,
+        isRtl: Boolean,
+    ): Pair<List<BubbleRect>, List<BubbleRect>> {
+        if (bitmap.width < 32 || bitmap.height < 32) {
+            return listOf(BubbleRect(0f, 0f, 1f, 1f)) to emptyList()
+        }
 
         val targetWidth = min(bitmap.width, MAX_ANALYSIS_WIDTH)
         val scale = targetWidth.toFloat() / bitmap.width
@@ -38,7 +48,10 @@ class HeuristicBubbleDetector : BubbleDetector {
             luma[i] = (r * 77 + g * 150 + b * 29) shr 8
         }
 
-        return detectFromLuma(luma, w, h, isRtl)
+        val panels = detectPanels(luma, w, h, isRtl)
+        val rawBubbles = detectSpeechBubbles(luma, w, h)
+        val mergedBubbles = deduplicateBubbles(rawBubbles)
+        return panels to mergedBubbles
     }
 
     internal fun detectFromLuma(
@@ -368,7 +381,7 @@ class HeuristicBubbleDetector : BubbleDetector {
         return bubbles
     }
 
-    private fun deduplicateBubbles(bubbles: List<BubbleRect>): List<BubbleRect> {
+    internal fun deduplicateBubbles(bubbles: List<BubbleRect>): List<BubbleRect> {
         if (bubbles.size <= 1) return bubbles
         val sortedByArea = bubbles.sortedByDescending { it.area }
         val kept = mutableListOf<BubbleRect>()
@@ -387,7 +400,7 @@ class HeuristicBubbleDetector : BubbleDetector {
         return kept
     }
 
-    private fun sortReadingOrder(
+    internal fun sortReadingOrder(
         bubbles: List<BubbleRect>,
         panels: List<BubbleRect>,
         isRtl: Boolean,

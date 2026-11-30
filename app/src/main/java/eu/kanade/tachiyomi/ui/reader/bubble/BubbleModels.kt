@@ -53,5 +53,5 @@ data class BubbleRect(
 }
 
 interface BubbleDetector {
-    fun detect(bitmap: android.graphics.Bitmap, isRtl: Boolean): List<BubbleRect>
+    suspend fun detect(bitmap: android.graphics.Bitmap, isRtl: Boolean): List<BubbleRect>
 }

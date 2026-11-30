@@ -32,7 +32,7 @@ import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.ui.reader.bubble.BubbleDetector
 import eu.kanade.tachiyomi.ui.reader.bubble.BubbleRect
-import eu.kanade.tachiyomi.ui.reader.bubble.HeuristicBubbleDetector
+import eu.kanade.tachiyomi.ui.reader.bubble.OcrBubbleDetector
 import eu.kanade.tachiyomi.ui.reader.loader.ChapterLoader
 import eu.kanade.tachiyomi.ui.reader.loader.DownloadPageLoader
 import eu.kanade.tachiyomi.ui.reader.model.InsertPage
@@ -239,7 +239,7 @@ class ReaderViewModel @JvmOverloads constructor(
     private val incognitoMode: Boolean by lazy { getIncognitoState.await(manga?.source) }
     private val downloadAheadAmount = downloadPreferences.autoDownloadWhileReading.get()
 
-    private val bubbleDetector: BubbleDetector = HeuristicBubbleDetector()
+    private val bubbleDetector: BubbleDetector = OcrBubbleDetector()
     private val bubbleCache = LruCache<String, CachedPageBubbles>(4)
     private var bubbleAnalyzeJob: Job? = null
     private var activeBubblePage: ReaderPage? = null
@@ -277,6 +277,7 @@ class ReaderViewModel @JvmOverloads constructor(
                             currentPageBubbles = emptyList(),
                             currentBubbleIndex = 0,
                             currentBubbleBitmap = null,
+                            currentBubbleRect = null,
                         )
                     }
                 }
@@ -1018,6 +1019,7 @@ class ReaderViewModel @JvmOverloads constructor(
             it.copy(
                 currentBubbleIndex = nextIndex,
                 currentBubbleBitmap = cropped,
+                currentBubbleRect = bubbles[nextIndex],
             )
         }
         return true
@@ -1041,6 +1043,7 @@ class ReaderViewModel @JvmOverloads constructor(
             it.copy(
                 currentBubbleIndex = prevIndex,
                 currentBubbleBitmap = cropped,
+                currentBubbleRect = bubbles[prevIndex],
             )
         }
         return true
@@ -1051,13 +1054,17 @@ class ReaderViewModel @JvmOverloads constructor(
         val key = pageCacheKey(page)
         val cached = bubbleCache.get(key)
         if (cached != null) {
-            val firstCrop = cached.bubbles.firstOrNull()?.let { cropBubbleBitmap(cached.bitmap, it) }
+            val firstBubble = cached.bubbles.firstOrNull()
+            val firstCrop = firstBubble?.let { cropBubbleBitmap(cached.bitmap, it) }
+            val aspectRatio = cached.bitmap.width.toFloat() / cached.bitmap.height.toFloat().coerceAtLeast(1f)
             mutableState.update {
                 it.copy(
                     isAnalyzingBubbles = false,
                     currentPageBubbles = cached.bubbles,
                     currentBubbleIndex = 0,
                     currentBubbleBitmap = firstCrop,
+                    currentBubbleRect = firstBubble,
+                    currentPageAspectRatio = aspectRatio,
                 )
             }
             preanalyzeNextPage(page)
@@ -1070,6 +1077,7 @@ class ReaderViewModel @JvmOverloads constructor(
                 currentPageBubbles = emptyList(),
                 currentBubbleIndex = 0,
                 currentBubbleBitmap = null,
+                currentBubbleRect = null,
             )
         }
 
@@ -1078,13 +1086,17 @@ class ReaderViewModel @JvmOverloads constructor(
             if (activeBubblePage !== page || !state.value.bubbleModeEnabled) return@launchIO
 
             if (result != null) {
-                val firstCrop = result.bubbles.firstOrNull()?.let { cropBubbleBitmap(result.bitmap, it) }
+                val firstBubble = result.bubbles.firstOrNull()
+                val firstCrop = firstBubble?.let { cropBubbleBitmap(result.bitmap, it) }
+                val aspectRatio = result.bitmap.width.toFloat() / result.bitmap.height.toFloat().coerceAtLeast(1f)
                 mutableState.update {
                     it.copy(
                         isAnalyzingBubbles = false,
                         currentPageBubbles = result.bubbles,
                         currentBubbleIndex = 0,
                         currentBubbleBitmap = firstCrop,
+                        currentBubbleRect = firstBubble,
+                        currentPageAspectRatio = aspectRatio,
                     )
                 }
                 preanalyzeNextPage(page)
@@ -1095,6 +1107,7 @@ class ReaderViewModel @JvmOverloads constructor(
                         currentPageBubbles = emptyList(),
                         currentBubbleIndex = 0,
                         currentBubbleBitmap = null,
+                        currentBubbleRect = null,
                     )
                 }
             }
@@ -1175,6 +1188,8 @@ class ReaderViewModel @JvmOverloads constructor(
         val currentPageBubbles: List<BubbleRect> = emptyList(),
         val currentBubbleIndex: Int = 0,
         val currentBubbleBitmap: ImageBitmap? = null,
+        val currentBubbleRect: BubbleRect? = null,
+        val currentPageAspectRatio: Float = 0.7f,
     ) {
         val currentChapter: ReaderChapter?
             get() = viewerChapters?.currChapter

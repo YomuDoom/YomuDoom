@@ -33,8 +33,8 @@ android {
     defaultConfig {
         applicationId = "app.yomudoom"
 
-        versionCode = 74
-        versionName = "0.21.18"
+        versionCode = 75
+        versionName = "0.21.19"
 
         buildConfigField("String", "COMMIT_COUNT", "\"${getLatestCommitCount()}\"")
         buildConfigField("String", "COMMIT_SHA", "\"${getLatestCommitSha()}\"")
@@ -316,6 +316,9 @@ dependencies {
 
     // String similarity
     implementation(libs.stringSimilarity)
+
+    // On-device OCR for Bubble Mode text validation
+    implementation(libs.mlkit.text.recognition)
 
     // Tests
     testImplementation(libs.bundles.test)

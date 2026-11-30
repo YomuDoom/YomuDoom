@@ -465,6 +465,8 @@ class ReaderActivity : BaseActivity() {
             visible = state.bubbleModeEnabled && !state.menuVisible,
             isAnalyzing = state.isAnalyzingBubbles,
             bubbleBitmap = state.currentBubbleBitmap,
+            bubbleRect = state.currentBubbleRect,
+            pageAspectRatio = state.currentPageAspectRatio,
             currentBubbleIndex = state.currentBubbleIndex,
             totalBubbles = state.currentPageBubbles.size,
             onNext = {
