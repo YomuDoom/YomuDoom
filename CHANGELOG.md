@@ -1,5 +1,17 @@
 # YomuDoom Changelog
 
+## 0.21.18
+
+### Português (Brasil)
+
+- Corrige falha nativa (`SIGSEGV`) ao ativar o **Modo Balão** em páginas AVIF/WebP:
+  - Substitui a decodificação via `BitmapFactory` pelo `tachiyomi.decoder.ImageDecoder` nativo do leitor e remove `recycle()` manual de bitmaps.
+
+### English
+
+- Fixes native crash (`SIGSEGV`) when enabling **Bubble Mode** on AVIF/WebP pages:
+  - Replaces `BitmapFactory` decoding with the reader's native `tachiyomi.decoder.ImageDecoder` and removes manual bitmap `recycle()`.
+
 ## 0.21.17
 
 ### Português (Brasil)

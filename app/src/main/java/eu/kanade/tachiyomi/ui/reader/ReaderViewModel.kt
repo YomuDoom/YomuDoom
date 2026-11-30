@@ -1127,20 +1127,16 @@ class ReaderViewModel @JvmOverloads constructor(
 
     private fun decodeSampledBitmap(streamProvider: () -> java.io.InputStream): Bitmap? {
         return try {
-            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            streamProvider().use { BitmapFactory.decodeStream(it, null, bounds) }
-            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
-
-            var sampleSize = 1
-            while (bounds.outWidth / sampleSize > 2048 || bounds.outHeight / sampleSize > 3072) {
-                sampleSize *= 2
+            streamProvider().use { stream ->
+                val decoder = tachiyomi.decoder.ImageDecoder.newInstance(stream) ?: return null
+                try {
+                    decoder.decode()
+                } finally {
+                    decoder.recycle()
+                }
             }
-            val opts = BitmapFactory.Options().apply {
-                inSampleSize = sampleSize
-                inPreferredConfig = Bitmap.Config.ARGB_8888
-            }
-            streamProvider().use { BitmapFactory.decodeStream(it, null, opts) }
-        } catch (_: Throwable) {
+        } catch (e: Throwable) {
+            logcat(LogPriority.ERROR, e) { "Bubble mode failed to decode page bitmap" }
             null
         }
     }

@@ -24,27 +24,21 @@ class HeuristicBubbleDetector : BubbleDetector {
             Bitmap.createScaledBitmap(bitmap, targetWidth, targetHeight, true)
         }
 
-        return try {
-            val w = scaled.width
-            val h = scaled.height
-            val pixels = IntArray(w * h)
-            scaled.getPixels(pixels, 0, w, 0, 0, w, h)
+        val w = scaled.width
+        val h = scaled.height
+        val pixels = IntArray(w * h)
+        scaled.getPixels(pixels, 0, w, 0, 0, w, h)
 
-            val luma = IntArray(w * h)
-            for (i in pixels.indices) {
-                val c = pixels[i]
-                val r = (c shr 16) and 0xFF
-                val g = (c shr 8) and 0xFF
-                val b = c and 0xFF
-                luma[i] = (r * 77 + g * 150 + b * 29) shr 8
-            }
-
-            detectFromLuma(luma, w, h, isRtl)
-        } finally {
-            if (scaled !== bitmap && !scaled.isRecycled) {
-                scaled.recycle()
-            }
+        val luma = IntArray(w * h)
+        for (i in pixels.indices) {
+            val c = pixels[i]
+            val r = (c shr 16) and 0xFF
+            val g = (c shr 8) and 0xFF
+            val b = c and 0xFF
+            luma[i] = (r * 77 + g * 150 + b * 29) shr 8
         }
+
+        return detectFromLuma(luma, w, h, isRtl)
     }
 
     internal fun detectFromLuma(
