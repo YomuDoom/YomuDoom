@@ -1,5 +1,17 @@
 # YomuDoom Changelog
 
+## 0.21.20
+
+### Português (Brasil)
+
+- Corrige crash (`NullPointerException` no ML Kit com R8) ao ativar o **Modo Balão** na versão release:
+  - Adiciona regras de keep para o ML Kit no ProGuard/R8, inicializa `MlKitContext` com o contexto da aplicação e protege o detector contra falhas de inicialização.
+
+### English
+
+- Fixes crash (`NullPointerException` in ML Kit under R8) when enabling **Bubble Mode** in release builds:
+  - Adds ML Kit ProGuard/R8 keep rules, initializes `MlKitContext` with application context, and guards detector initialization.
+
 ## 0.21.19
 
 ### Português (Brasil)

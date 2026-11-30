@@ -79,6 +79,13 @@
 -keepclassmembers class kotlinx.serialization.** {
     <methods>;
 }
+
+# ML Kit Text Recognition
+-keep class com.google.mlkit.** { *; }
+-keep class com.google.android.gms.internal.mlkit_** { *; }
+-keep class com.google.firebase.components.** { *; }
+-dontwarn com.google.mlkit.**
+-dontwarn com.google.android.gms.internal.mlkit_**
 ##---------------End: proguard configuration for kotlinx.serialization  ----------
 
 # XmlUtil

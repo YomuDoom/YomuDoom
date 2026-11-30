@@ -1,7 +1,9 @@
 package eu.kanade.tachiyomi.ui.reader.bubble
 
+import android.content.Context
 import android.graphics.Bitmap
 import com.google.android.gms.tasks.Task
+import com.google.mlkit.common.sdkinternal.MlKitContext
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.Text
 import com.google.mlkit.vision.text.TextRecognition
@@ -15,18 +17,20 @@ import kotlin.coroutines.resumeWithException
  * with luminance bubble contours and XY-cut manga reading-order sorting.
  */
 class OcrBubbleDetector(
+    private val context: Context,
     private val heuristic: HeuristicBubbleDetector = HeuristicBubbleDetector(),
 ) : BubbleDetector {
 
     private val recognizer by lazy {
+        runCatching { MlKitContext.initializeIfNeeded(context.applicationContext) }
         TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
     }
 
     override suspend fun detect(bitmap: Bitmap, isRtl: Boolean): List<BubbleRect> {
         if (bitmap.width < 32 || bitmap.height < 32) return emptyList()
 
-        val image = InputImage.fromBitmap(bitmap, 0)
         val ocrResult = try {
+            val image = InputImage.fromBitmap(bitmap, 0)
             recognizer.process(image).awaitResult()
         } catch (_: Throwable) {
             return emptyList()

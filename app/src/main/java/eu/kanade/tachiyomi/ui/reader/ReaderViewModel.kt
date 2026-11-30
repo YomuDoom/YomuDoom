@@ -239,7 +239,7 @@ class ReaderViewModel @JvmOverloads constructor(
     private val incognitoMode: Boolean by lazy { getIncognitoState.await(manga?.source) }
     private val downloadAheadAmount = downloadPreferences.autoDownloadWhileReading.get()
 
-    private val bubbleDetector: BubbleDetector = OcrBubbleDetector()
+    private val bubbleDetector: BubbleDetector = OcrBubbleDetector(Injekt.get<Application>())
     private val bubbleCache = LruCache<String, CachedPageBubbles>(4)
     private var bubbleAnalyzeJob: Job? = null
     private var activeBubblePage: ReaderPage? = null
