@@ -49,8 +49,9 @@ class HeuristicBubbleDetector : BubbleDetector {
         }
 
         val panels = detectPanels(luma, w, h, isRtl)
-        val rawBubbles = detectSpeechBubbles(luma, w, h)
-        val mergedBubbles = deduplicateBubbles(rawBubbles)
+        val whiteBubbles = detectSpeechBubbles(luma, w, h, isDark = false)
+        val darkBubbles = detectSpeechBubbles(luma, w, h, isDark = true)
+        val mergedBubbles = deduplicateBubbles(whiteBubbles + darkBubbles)
         return panels to mergedBubbles
     }
 
@@ -248,7 +249,7 @@ class HeuristicBubbleDetector : BubbleDetector {
             if (v >= GUTTER_WHITE_LUMA) whiteCount++
             if (v <= GUTTER_BLACK_LUMA) blackCount++
         }
-        val threshold = (len * 0.93f).toInt()
+        val threshold = (len * 0.88f).toInt()
         return whiteCount >= threshold || blackCount >= threshold
     }
 
@@ -261,11 +262,11 @@ class HeuristicBubbleDetector : BubbleDetector {
             if (v >= GUTTER_WHITE_LUMA) whiteCount++
             if (v <= GUTTER_BLACK_LUMA) blackCount++
         }
-        val threshold = (len * 0.93f).toInt()
+        val threshold = (len * 0.88f).toInt()
         return whiteCount >= threshold || blackCount >= threshold
     }
 
-    private fun detectSpeechBubbles(luma: IntArray, w: Int, h: Int): List<BubbleRect> {
+    private fun detectSpeechBubbles(luma: IntArray, w: Int, h: Int, isDark: Boolean = false): List<BubbleRect> {
         val totalPixels = w * h
         val visited = BooleanArray(totalPixels)
         val queue = IntArray(totalPixels)
@@ -282,7 +283,8 @@ class HeuristicBubbleDetector : BubbleDetector {
             val rowOffset = y * w
             for (x in 2 until w - 2) {
                 val startIdx = rowOffset + x
-                if (visited[startIdx] || luma[startIdx] < BUBBLE_WHITE_LUMA) continue
+                val matchesBg = if (isDark) luma[startIdx] <= BUBBLE_DARK_LUMA else luma[startIdx] >= BUBBLE_WHITE_LUMA
+                if (visited[startIdx] || !matchesBg) continue
 
                 var head = 0
                 var tail = 0
@@ -312,22 +314,30 @@ class HeuristicBubbleDetector : BubbleDetector {
 
                     // 4-neighbor expansion
                     val nLeft = idx - 1
-                    if (cx > 0 && !visited[nLeft] && luma[nLeft] >= BUBBLE_WHITE_LUMA) {
+                    if (cx > 0 && !visited[nLeft] &&
+                        (if (isDark) luma[nLeft] <= BUBBLE_DARK_LUMA else luma[nLeft] >= BUBBLE_WHITE_LUMA)
+                    ) {
                         visited[nLeft] = true
                         queue[tail++] = nLeft
                     }
                     val nRight = idx + 1
-                    if (cx < w - 1 && !visited[nRight] && luma[nRight] >= BUBBLE_WHITE_LUMA) {
+                    if (cx < w - 1 && !visited[nRight] &&
+                        (if (isDark) luma[nRight] <= BUBBLE_DARK_LUMA else luma[nRight] >= BUBBLE_WHITE_LUMA)
+                    ) {
                         visited[nRight] = true
                         queue[tail++] = nRight
                     }
                     val nUp = idx - w
-                    if (cy > 0 && !visited[nUp] && luma[nUp] >= BUBBLE_WHITE_LUMA) {
+                    if (cy > 0 && !visited[nUp] &&
+                        (if (isDark) luma[nUp] <= BUBBLE_DARK_LUMA else luma[nUp] >= BUBBLE_WHITE_LUMA)
+                    ) {
                         visited[nUp] = true
                         queue[tail++] = nUp
                     }
                     val nDown = idx + w
-                    if (cy < h - 1 && !visited[nDown] && luma[nDown] >= BUBBLE_WHITE_LUMA) {
+                    if (cy < h - 1 && !visited[nDown] &&
+                        (if (isDark) luma[nDown] <= BUBBLE_DARK_LUMA else luma[nDown] >= BUBBLE_WHITE_LUMA)
+                    ) {
                         visited[nDown] = true
                         queue[tail++] = nDown
                     }
@@ -343,11 +353,11 @@ class HeuristicBubbleDetector : BubbleDetector {
                 if (aspect < 0.22f || aspect > 4.2f) continue
 
                 val boxArea = bw * bh
-                val whiteFillRatio = count.toFloat() / boxArea.toFloat()
-                if (whiteFillRatio < 0.30f) continue
+                val fillRatio = count.toFloat() / boxArea.toFloat()
+                if (fillRatio < 0.30f) continue
 
-                // Verify the interior contains dark ink (text) and isn't an empty white margin
-                var darkPixels = 0
+                // Verify the interior contains contrasting ink (text) and isn't an empty margin
+                var inkPixels = 0
                 val innerPadX = (bw * 0.12f).toInt()
                 val innerPadY = (bh * 0.12f).toInt()
                 val iLeft = (minX + innerPadX).coerceAtMost(maxX)
@@ -358,14 +368,15 @@ class HeuristicBubbleDetector : BubbleDetector {
                 for (iy in iTop..iBottom) {
                     val iRow = iy * w
                     for (ix in iLeft..iRight) {
-                        if (luma[iRow + ix] <= TEXT_DARK_LUMA) {
-                            darkPixels++
+                        val pxLuma = luma[iRow + ix]
+                        if (if (isDark) pxLuma >= TEXT_LIGHT_LUMA else pxLuma <= TEXT_DARK_LUMA) {
+                            inkPixels++
                         }
                     }
                 }
                 val innerArea = ((iRight - iLeft + 1) * (iBottom - iTop + 1)).coerceAtLeast(1)
-                val darkRatio = darkPixels.toFloat() / innerArea.toFloat()
-                if (darkRatio < 0.004f || darkRatio > 0.60f) continue
+                val inkRatio = inkPixels.toFloat() / innerArea.toFloat()
+                if (inkRatio < 0.004f || inkRatio > 0.60f) continue
 
                 bubbles.add(
                     BubbleRect(
@@ -427,7 +438,7 @@ class HeuristicBubbleDetector : BubbleDetector {
             panelBubbles.sortWith { a, b ->
                 val yOverlap = min(a.bottom, b.bottom) - maxOf(a.top, b.top)
                 val minHeight = min(a.height, b.height).coerceAtLeast(0.001f)
-                if (yOverlap / minHeight >= 0.40f) {
+                if (yOverlap / minHeight >= 0.25f) {
                     if (isRtl) {
                         b.centerX.compareTo(a.centerX)
                     } else {
@@ -447,6 +458,8 @@ class HeuristicBubbleDetector : BubbleDetector {
         const val GUTTER_WHITE_LUMA = 230
         const val GUTTER_BLACK_LUMA = 22
         const val BUBBLE_WHITE_LUMA = 195
+        const val BUBBLE_DARK_LUMA = 45
         const val TEXT_DARK_LUMA = 155
+        const val TEXT_LIGHT_LUMA = 190
     }
 }

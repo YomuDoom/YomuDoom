@@ -76,33 +76,44 @@ class OcrBubbleDetector(
 
             if (insideIndices.size == 1) {
                 val tb = validTextBoxes[insideIndices[0]]
-                // If the white region is disproportionately larger than the text, tighten around text
+                // If the region is disproportionately larger than the text, tighten around text
                 if (bubble.area > tb.area * 5.5f) {
-                    resultBubbles.add(tb.padded(0.025f, 0.020f))
+                    resultBubbles.add(tb.padded(0.035f, 0.026f))
                 } else {
                     resultBubbles.add(bubble)
                 }
             } else {
-                // Compound/touching bubbles: create one bubble per text block, clamped to the bubble
-                for (idx in insideIndices) {
-                    val tb = validTextBoxes[idx].padded(0.020f, 0.016f)
-                    resultBubbles.add(
-                        BubbleRect(
-                            left = maxOf(bubble.left, tb.left),
-                            top = maxOf(bubble.top, tb.top),
-                            right = minOf(bubble.right, tb.right),
-                            bottom = minOf(bubble.bottom, tb.bottom),
-                        ),
-                    )
+                // Only split compound bubbles if the text blocks are horizontally separated
+                // (avoid slicing a single tall speech bubble into 2 parts)
+                val insideBoxes = insideIndices.map { validTextBoxes[it] }
+                val hasHorizontalSplit = insideBoxes.zipWithNext().any { (a, b) ->
+                    val xOverlap = minOf(a.right, b.right) - maxOf(a.left, b.left)
+                    val minW = minOf(a.width, b.width).coerceAtLeast(0.001f)
+                    xOverlap / minW < 0.40f
+                }
+
+                if (!hasHorizontalSplit) {
+                    resultBubbles.add(bubble)
+                } else {
+                    for (tbRaw in insideBoxes) {
+                        val tb = tbRaw.padded(0.025f, 0.020f)
+                        resultBubbles.add(
+                            BubbleRect(
+                                left = maxOf(bubble.left, tb.left),
+                                top = maxOf(bubble.top, tb.top),
+                                right = minOf(bubble.right, tb.right),
+                                bottom = minOf(bubble.bottom, tb.bottom),
+                            ),
+                        )
+                    }
                 }
             }
         }
 
-        // 2. Include any valid OCR text blocks that weren't inside a detected white bubble
-        //    (e.g. small "..." bubbles, dark bubbles, or borderless text)
+        // 2. Include any valid OCR text blocks that weren't inside a detected bubble
         for (idx in validTextBoxes.indices) {
             if (idx !in matchedTextIndices) {
-                resultBubbles.add(validTextBoxes[idx].padded(0.022f, 0.018f))
+                resultBubbles.add(validTextBoxes[idx].padded(0.035f, 0.026f))
             }
         }
 

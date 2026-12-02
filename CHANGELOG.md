@@ -1,5 +1,21 @@
 # YomuDoom Changelog
 
+## 0.21.21
+
+### Português (Brasil)
+
+- Melhora o recorte e a ordenação do **Modo Balão**:
+  - Passa a detectar também **balões escuros/pretos** completos (evitando cortes nas letras da borda).
+  - Evita fatiar um mesmo balão vertical em dois e aumenta o padding do recorte.
+  - Melhora a divisão de painéis e a tolerância de linha na ordenação RTL de mangás.
+
+### English
+
+- Improves **Bubble Mode** cropping and reading order:
+  - Adds **dark/black speech bubble** detection so text edges are not clipped.
+  - Prevents vertically stacked text blocks inside a single bubble from being split.
+  - Improves panel gutter detection and RTL row sorting tolerance.
+
 ## 0.21.20
 
 ### Português (Brasil)

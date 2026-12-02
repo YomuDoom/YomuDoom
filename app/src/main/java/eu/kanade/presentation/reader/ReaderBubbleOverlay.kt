@@ -165,19 +165,19 @@ fun ReaderBubbleOverlay(
                         alpha = animAlpha.value
                         transformOrigin = TransformOrigin.Center
                     },
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(16.dp),
                 color = Color.Transparent,
-                shadowElevation = 14.dp,
+                shadowElevation = 16.dp,
                 border = BorderStroke(
                     width = 0.75.dp,
-                    color = Color.Black.copy(alpha = 0.18f),
+                    color = Color.Black.copy(alpha = 0.20f),
                 ),
             ) {
                 Image(
                     bitmap = bubbleBitmap,
                     contentDescription = null,
                     modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.FillBounds,
+                    contentScale = ContentScale.Fit,
                     filterQuality = FilterQuality.High,
                 )
             }
