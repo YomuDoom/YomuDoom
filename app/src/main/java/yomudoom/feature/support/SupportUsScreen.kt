@@ -22,8 +22,13 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.Clipboard
@@ -56,6 +61,15 @@ class SupportUsScreen : Screen() {
         val snackbarHostState = remember { SnackbarHostState() }
         val scope = rememberCoroutineScope()
         val pixCopiedMessage = stringResource(MR.strings.supportUsScreen_pixCopied)
+
+        // Once per screen open; survives recomposition and configuration changes.
+        var viewTracked by rememberSaveable { mutableStateOf(false) }
+        LaunchedEffect(Unit) {
+            if (!viewTracked) {
+                viewTracked = true
+                DonationMetrics.track(DonationMetrics.SUPPORT_VIEW)
+            }
+        }
 
         Scaffold(
             topBar = {
@@ -91,20 +105,31 @@ class SupportUsScreen : Screen() {
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(horizontal = MaterialTheme.padding.medium),
                 )
+                Text(
+                    text = stringResource(MR.strings.supportUsScreen_recipient),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(horizontal = MaterialTheme.padding.medium),
+                )
 
                 SupportItem(
                     icon = CustomIcons.Patreon,
                     title = stringResource(MR.strings.supportUsScreen_donationPlatform_patreon),
                     subtitle = stringResource(MR.strings.supportUsScreen_donationPlatform_patreonDescription),
                     widgetIcon = Icons.AutoMirrored.Filled.OpenInNew,
-                    onClick = { uriHandler.openUri(Constants.URL_DONATE_PATREON) },
+                    onClick = {
+                        uriHandler.openUri(Constants.URL_DONATE_PATREON)
+                        DonationMetrics.track(DonationMetrics.DONATE_CLICK_PATREON)
+                    },
                 )
                 SupportItem(
                     icon = Icons.Outlined.CreditCard,
                     title = stringResource(MR.strings.supportUsScreen_donationPlatform_stripe),
                     subtitle = stringResource(MR.strings.supportUsScreen_donationPlatform_stripeDescription),
                     widgetIcon = Icons.AutoMirrored.Filled.OpenInNew,
-                    onClick = { uriHandler.openUri(Constants.URL_DONATE_STRIPE) },
+                    onClick = {
+                        uriHandler.openUri(Constants.URL_DONATE_STRIPE)
+                        DonationMetrics.track(DonationMetrics.DONATE_CLICK_STRIPE)
+                    },
                 )
                 SupportItem(
                     icon = Icons.Outlined.AccountBalanceWallet,
@@ -112,6 +137,7 @@ class SupportUsScreen : Screen() {
                     subtitle = Constants.PIX_KEY,
                     widgetIcon = Icons.Outlined.ContentCopy,
                     onClick = {
+                        DonationMetrics.track(DonationMetrics.DONATE_COPY_PIX)
                         scope.launch {
                             clipboard.setClipEntry(
                                 ClipData.newPlainText("Pix", Constants.PIX_KEY).toClipEntry(),

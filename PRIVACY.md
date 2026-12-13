@@ -1,12 +1,12 @@
 # YomuDoom Privacy Policy
 
-Effective date: August 17, 2026
+Effective date: December 12, 2026
 
 ## Português (Brasil)
 
 ### Visão geral
 
-O YomuDoom é um leitor Android gratuito e de código aberto distribuído oficialmente pelo GitHub. O aplicativo não inclui publicidade, analytics, telemetria nem envio automático de relatórios de falha. O projeto não exige uma conta YomuDoom e não opera servidores que armazenem sua biblioteca, histórico ou conteúdo de leitura.
+O YomuDoom é um leitor Android gratuito e de código aberto distribuído oficialmente pelo GitHub. O aplicativo não inclui publicidade, telemetria nem envio automático de relatórios de falha; o único contador é o anônimo da tela de apoio descrito abaixo. O projeto não exige uma conta YomuDoom e não opera servidores que armazenem sua biblioteca, histórico ou conteúdo de leitura.
 
 ### Dados armazenados no aparelho
 
@@ -28,6 +28,8 @@ Novas instalações não incluem lojas de extensões. Lojas, extensões e proved
 
 Patreon e Stripe abrem no navegador externo. A chave Pix é apenas exibida e copiada localmente. Nenhuma contribuição libera conteúdo, recurso ou benefício digital.
 
+Ao abrir a tela de apoio, tocar em Patreon ou Stripe ou copiar a chave Pix, o aplicativo pode enviar um contador anônimo e agregado a um serviço do próprio projeto. O envio contém apenas o nome do evento e se é a primeira vez que este aparelho o envia, sem identificadores, dados do aparelho ou dados pessoais. Pagamentos concluídos no Patreon e no Stripe são contabilizados apenas como totais diários a partir das notificações dessas plataformas, sem dados pessoais.
+
 ### Permissões
 
 O YomuDoom pode solicitar rede, notificações, execução de tarefas e uso de bateria em segundo plano para atualizações e downloads. Permissões para consultar, instalar, atualizar ou remover pacotes são usadas para gerenciar extensões Android configuradas pelo usuário. O acesso ao armazenamento é usado para leitura local, downloads e backups. As permissões variam conforme a versão do Android e os recursos utilizados.
@@ -40,7 +42,7 @@ O YomuDoom não é direcionado a crianças e não coleta intencionalmente seus d
 
 ### Overview
 
-YomuDoom is a free and open-source Android reader officially distributed through GitHub. The application includes no advertising, analytics, telemetry, or automatic crash reporting. The project requires no YomuDoom account and operates no servers that store your library, history, or reading content.
+YomuDoom is a free and open-source Android reader officially distributed through GitHub. The application includes no advertising, telemetry, or automatic crash reporting; the only counter is the anonymous support-screen counter described below. The project requires no YomuDoom account and operates no servers that store your library, history, or reading content.
 
 ### Data stored on the device
 
@@ -61,6 +63,8 @@ The application accesses the Internet only for features requested or configured 
 New installations include no extension stores. External stores, extensions, and providers are independent, are not operated or recommended by YomuDoom, and may receive an IP address, user agent, identifiers, and data required for a request. Their own policies govern this processing.
 
 Patreon and Stripe open in the external browser. The Pix key is only displayed and copied locally. Contributions unlock no content, feature, or digital benefit.
+
+When the support screen is opened, Patreon or Stripe is tapped, or the Pix key is copied, the application may send an anonymous, aggregated counter to a project-operated service. It contains only the event name and whether this is the first time this install sends it, with no identifiers, device information, or personal data. Completed Patreon and Stripe payments are counted only as daily totals from those platforms' notifications, without personal data.
 
 ### Permissions
 

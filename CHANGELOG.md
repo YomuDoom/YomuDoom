@@ -1,5 +1,21 @@
 # YomuDoom Changelog
 
+## 0.21.22
+
+### Português (Brasil)
+
+- A tela **Apoie o projeto** passa a enviar um contador anônimo e agregado (abertura da tela, toques em Patreon/Stripe e cópia da chave Pix), sem identificadores ou dados pessoais. O envio é feito em segundo plano e nunca atrasa a abertura dos links.
+- Atualiza a política de privacidade para descrever esse contador.
+- Atualiza o link do Patreon para a nova página (patreon.com/MarcoAlmeidaArch); o endereço antigo deixou de funcionar.
+- A tela de apoio explica que Patreon, Stripe e Pix são formas diferentes de doar para a mesma pessoa, Marco Almeida, desenvolvedor do YomuDoom e de outros apps gratuitos (como o MtgaTutor), por isso as páginas de pagamento mostram o nome dele.
+
+### English
+
+- The **Support us** screen now sends an anonymous, aggregated counter (screen open, Patreon/Stripe taps and Pix key copy) with no identifiers or personal data. It runs in the background and never delays opening the links.
+- Updates the privacy policy to describe this counter.
+- Updates the Patreon link to the new page (patreon.com/MarcoAlmeidaArch); the old address no longer works.
+- The support screen explains that Patreon, Stripe and Pix are different ways to donate to the same person, Marco Almeida, YomuDoom's developer, who also maintains other free apps (such as MtgaTutor), which is why the payment pages show his name.
+
 ## 0.21.21
 
 ### Português (Brasil)

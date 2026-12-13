@@ -974,6 +974,7 @@
     <!-- Support -->
     <string name="label_support_us">Apoie o YomuDoom</string>
     <string name="supportUsScreen.description">Apoiar o YomuDoom é opcional. O aplicativo continuará gratuito, de código aberto e totalmente disponível sem doações.</string>
+    <string name="supportUsScreen.recipient">Patreon, Stripe e Pix são só formas diferentes de doar para a mesma pessoa: Marco Almeida, o desenvolvedor do YomuDoom, que também mantém outros apps gratuitos (como o MtgaTutor). Por isso as páginas de pagamento mostram o nome dele.</string>
     <string name="supportUsScreen.donationPlatform.patreon">Apoio mensal — Patreon</string>
     <string name="supportUsScreen.donationPlatform.patreonDescription">US$ 3 por mês, sem recompensas.</string>
     <string name="supportUsScreen.donationPlatform.stripe">Doação única — Stripe</string>
