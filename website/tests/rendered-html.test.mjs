@@ -1,8 +1,34 @@
 import assert from "node:assert/strict";
+import { register } from "node:module";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
 
+let cloudflareLoaderRegistered = false;
+function registerCloudflareWorkersStub() {
+  if (cloudflareLoaderRegistered) return;
+  cloudflareLoaderRegistered = true;
+  const stubModule = `data:text/javascript,${encodeURIComponent(`
+    export const tracing = undefined;
+    export const env = {};
+    export const exports = {};
+    export const cache = {};
+    export class WorkerEntrypoint {}
+    export class DurableObject {}
+    export class RpcTarget {}
+    export function waitUntil() {}
+  `)}`;
+  register(`data:text/javascript,${encodeURIComponent(`
+    export async function resolve(specifier, context, nextResolve) {
+      if (specifier === "cloudflare:workers") {
+        return { shortCircuit: true, url: ${JSON.stringify(stubModule)} };
+      }
+      return nextResolve(specifier, context);
+    }
+  `)}`);
+}
+
 async function loadWorker() {
+  registerCloudflareWorkersStub();
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
   workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}-${Math.random()}`);
   return (await import(workerUrl.href)).default;
@@ -26,6 +52,8 @@ test("renders the YomuDoom landing page", async () => {
   assert.match(html, /Mantido por uma pessoa/);
   assert.doesNotMatch(html, /Usei IA na criação do ícone/);
   assert.match(html, /github\.com\/YomuDoom\/YomuDoom\/releases\/latest/);
+  assert.match(html, /v\d+\.\d+\.\d+ · Android 8 ou mais recente/);
+  assert.doesNotMatch(html, /v0\.21\.1\b/);
   assert.match(html, /og\.png/);
   assert.doesNotMatch(html, /feature-number|trust-strip|glow/);
   assert.doesNotMatch(html, /codex-preview|react-loading-skeleton|Your site is taking shape/);

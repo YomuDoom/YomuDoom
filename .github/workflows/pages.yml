@@ -6,6 +6,9 @@ on:
     paths:
       - 'website/**'
       - '.github/workflows/pages.yml'
+  workflow_run:
+    workflows: ["Release"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -19,6 +22,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -31,6 +35,17 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: website/package-lock.json
+      - name: Resolve app version
+        id: app_version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$(gh release view --repo "${{ github.repository }}" --json tagName --jq .tagName 2>/dev/null || true)"
+          version="${tag#v}"
+          if [ -z "$version" ]; then
+            version="$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -n 1)"
+          fi
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
       - name: Install website dependencies
         working-directory: website
         run: npm ci
@@ -41,7 +56,8 @@ jobs:
           NEXT_PUBLIC_BASE_PATH: /YomuDoom
           NEXT_PUBLIC_SITE_ORIGIN: https://yomudoom.github.io
           NEXT_PUBLIC_METRICS_URL: ${{ vars.YOMUDOOM_METRICS_URL }}
-        run: npm run build -- --prerender-all
+          NEXT_PUBLIC_APP_VERSION: ${{ steps.app_version.outputs.version }}
+        run: npm run build
       - name: Prepare GitHub Pages routes
         working-directory: website
         run: node scripts/prepare-github-pages.mjs

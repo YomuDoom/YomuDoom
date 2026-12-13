@@ -52,7 +52,11 @@ export default defineConfig(async () => {
         : {}),
     },
     plugins: [
-      vinext(),
+      vinext(
+        process.env.STATIC_EXPORT === "true"
+          ? { prerender: { routes: "*" } }
+          : {},
+      ),
       sites(),
       cloudflare({
         viteEnvironment: { name: "rsc", childEnvironments: ["ssr"] },

@@ -12,6 +12,7 @@ const STRIPE_URL = "https://donate.stripe.com/9B6eVc41KdyJ3Qg4yN0Fi00";
 const PIX_KEY = "46da2cde-87ae-4a33-bc58-be969767dfa9";
 const SITE_BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const METRICS_URL = process.env.NEXT_PUBLIC_METRICS_URL ?? "";
+const APP_VERSION = (process.env.NEXT_PUBLIC_APP_VERSION ?? "").trim().replace(/^v/i, "") || "0.21.22";
 const PRIVACY_PATH = "/privacy/";
 
 function sitePath(path: string) {
@@ -40,7 +41,7 @@ const copy = {
     intro: "O YomuDoom começou como uma modificação do Mihon para incluir algumas coisas que eu sentia falta no uso diário: procurar uma obra, descobrir outra parecida e voltar para onde eu tinha parado.",
     download: "Baixar o YomuDoom",
     code: "YomuDoom no GitHub — código-fonte",
-    releaseNote: "v0.21.1 · Android 8 ou mais recente · versão oficial no GitHub",
+    releaseNote: `v${APP_VERSION} · Android 8 ou mais recente · versão oficial no GitHub`,
     plainFacts: "O aplicativo começa vazio. Ele não hospeda nem distribui obras, e a versão oficial não tem anúncios.",
     originTitle: "Por que eu fiz esta versão",
     originText: "Eu mantive a base do Mihon e mexi principalmente no caminho entre abrir o aplicativo e começar a ler. A ideia não é substituir o projeto original, mas deixar algumas tarefas mais diretas para quem prefere usar o leitor desse jeito.",
@@ -60,7 +61,7 @@ const copy = {
     inheritedText: "Downloads, histórico, backup e a retomada básica de leitura já faziam parte do Mihon. Eles continuam no YomuDoom; as mudanças desta versão estão principalmente na busca, nas recomendações, nas obras parecidas e no autoscroll.",
     downloadTitle: "Download",
     downloadText: "A versão oficial fica no GitHub. Lá estão o APK, o checksum, a impressão digital da assinatura, o código-fonte e o histórico de mudanças.",
-    releaseFacts: [["Versão", "0.21.1"], ["Android", "8 ou mais recente"], ["Licença", "Apache 2.0"]],
+    releaseFacts: [["Versão", APP_VERSION], ["Android", "8 ou mais recente"], ["Licença", "Apache 2.0"]],
     openRelease: "Abrir a versão no GitHub",
     openIssues: "Relatar um problema",
     upstreamTitle: "Um fork, com atribuição clara",
@@ -86,7 +87,7 @@ const copy = {
     intro: "YomuDoom started as a Mihon modification to fill a few gaps I noticed in everyday use: finding a work, discovering something similar, and getting back to where I stopped.",
     download: "Download YomuDoom",
     code: "YomuDoom on GitHub — source code",
-    releaseNote: "v0.21.1 · Android 8 or newer · official release on GitHub",
+    releaseNote: `v${APP_VERSION} · Android 8 or newer · official release on GitHub`,
     plainFacts: "The app starts empty. It does not host or distribute works, and the official version has no ads.",
     originTitle: "Why I made this version",
     originText: "I kept Mihon's foundation and focused on the path between opening the app and getting back to reading. The goal is not to replace the original project, but to make a few everyday tasks more direct.",
@@ -106,7 +107,7 @@ const copy = {
     inheritedText: "Downloads, history, backup, and basic reading resume were already part of Mihon. They remain in YomuDoom; this version’s changes are mainly in search, recommendations, similar works, and auto-scroll.",
     downloadTitle: "Download",
     downloadText: "The official version is on GitHub. The release page includes the APK, checksum, signing fingerprint, source code, and change history.",
-    releaseFacts: [["Version", "0.21.1"], ["Android", "8 or newer"], ["License", "Apache 2.0"]],
+    releaseFacts: [["Version", APP_VERSION], ["Android", "8 or newer"], ["License", "Apache 2.0"]],
     openRelease: "Open the GitHub release",
     openIssues: "Report a problem",
     upstreamTitle: "A fork, with clear attribution",
