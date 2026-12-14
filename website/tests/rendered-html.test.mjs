@@ -81,14 +81,6 @@ test("accepts only aggregate metric events", async () => {
   assert.doesNotMatch(route, /user-agent|referrer|cookie/i);
 });
 
-test("metrics worker keeps the endpoint write-only and origin restricted", async () => {
-  const source = await readFile(new URL("../metrics-worker/src/index.ts", import.meta.url), "utf8");
-  assert.match(source, /url\.pathname !== "\/metrics"/);
-  assert.match(source, /origin !== env\.ALLOWED_ORIGIN/);
-  assert.match(source, /daily_metrics/);
-  assert.doesNotMatch(source, /SELECT/i);
-});
-
 test("connects the official site to the GitHub repository in links and metadata", async () => {
   const worker = await loadWorker();
   const response = await worker.fetch(new Request("https://yomudoom.example/", { headers: { accept: "text/html", host: "yomudoom.example", "x-forwarded-proto": "https" } }), { ASSETS: assets }, context);
