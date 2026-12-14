@@ -45,25 +45,36 @@
   },
   "type": "module",
   "overrides": {
-    "sharp": "0.35.0",
-    "undici": "7.29.0",
-    "ws": "8.21.0",
-    "esbuild": "0.25.12"
+    "sharp": "0.35.6",
+    "undici": "7.30.5",
+    "ws": "^8.23.2",
+    "esbuild": "0.28.2",
+    "terser": "^5.51.4",
+    "fflate": "^0.7.5",
+    "zod": "^4.6.7",
+    "brace-expansion@^1.0.0": "^1.1.22"
   },
   "pnpm": {
     "overrides": {
-      "sharp": "0.35.0",
-      "undici": "7.29.0",
-      "ws": "8.21.0",
-      "esbuild": "0.25.12"
+      "sharp": "0.35.6",
+      "undici": "7.30.5",
+      "ws": "^8.23.2",
+      "esbuild": "0.28.2",
+      "terser": "^5.51.4",
+      "js-yaml": "^4.3.3",
+      "fflate": "^0.7.5",
+      "zod": "^4.6.7",
+      "brace-expansion@^1.0.0": "^1.1.22"
     }
   },
   "allowScripts": {
     "esbuild@0.18.20": true,
     "esbuild@0.25.12": true,
     "esbuild@0.28.0": true,
+    "esbuild@0.28.2": true,
     "esbuild@0.27.3": true,
     "sharp@0.34.5": true,
+    "sharp@0.35.6": true,
     "workerd@1.20260515.1": true
   }
 }

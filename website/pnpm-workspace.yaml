@@ -1,8 +1,13 @@
 overrides:
-  sharp: 0.35.0
-  undici: 7.29.0
-  ws: 8.21.0
-  esbuild: 0.25.12
+  sharp: 0.35.6
+  undici: 7.30.5
+  ws: ^8.23.2
+  esbuild: 0.28.2
+  terser: ^5.51.4
+  js-yaml: ^4.3.3
+  fflate: ^0.7.5
+  zod: ^4.6.7
+  'brace-expansion@^1.0.0': ^1.1.22
 
 allowBuilds:
   esbuild: set this to true or false
