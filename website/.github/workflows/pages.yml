@@ -31,7 +31,7 @@ jobs:
         env:
           STATIC_EXPORT: "true"
           NEXT_PUBLIC_BASE_PATH: "/YomuDoom"
-          NEXT_PUBLIC_SITE_ORIGIN: "https://yomudoom.github.io"
+          NEXT_PUBLIC_SITE_ORIGIN: "https://marco-arch.github.io"
           NEXT_PUBLIC_METRICS_URL: ${{ vars.YOMUDOOM_METRICS_URL }}
       - run: touch YomuDoom-release/website/dist/client/.nojekyll
       - uses: actions/upload-pages-artifact@v3

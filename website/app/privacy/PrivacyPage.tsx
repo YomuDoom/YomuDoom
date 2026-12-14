@@ -84,7 +84,7 @@ export default function PrivacyPage() {
         <a className="back-link" href={language === "en" ? sitePath("/?lang=en") : sitePath("/")}>← {text.back}</a>
         <h1>{text.title}</h1><p className="effective-date">{text.effective}</p>
         {text.sections.map(([title, paragraphs]) => <section key={title}><h2>{title}</h2>{paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</section>)}
-        <div className="policy-links"><a href="https://github.com/YomuDoom/YomuDoom/issues">GitHub Issues</a><a href="https://github.com/YomuDoom/YomuDoom/security/policy">Security Policy</a></div>
+        <div className="policy-links"><a href="https://github.com/Marco-arch/YomuDoom/issues">GitHub Issues</a><a href="https://github.com/Marco-arch/YomuDoom/security/policy">Security Policy</a></div>
       </article>
     </main>
   );

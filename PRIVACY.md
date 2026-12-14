@@ -36,7 +36,7 @@ O YomuDoom pode solicitar rede, notificações, execução de tarefas e uso de b
 
 ### Crianças, alterações e contato
 
-O YomuDoom não é direcionado a crianças e não coleta intencionalmente seus dados pessoais. Esta política será atualizada se o comportamento de dados mudar. Dúvidas gerais podem ser abertas em [GitHub Issues](https://github.com/YomuDoom/YomuDoom/issues); o projeto não oferece suporte a lojas, extensões ou provedores externos. Vulnerabilidades devem seguir a [Política de Segurança](./SECURITY.md).
+O YomuDoom não é direcionado a crianças e não coleta intencionalmente seus dados pessoais. Esta política será atualizada se o comportamento de dados mudar. Dúvidas gerais podem ser abertas em [GitHub Issues](https://github.com/Marco-arch/YomuDoom/issues); o projeto não oferece suporte a lojas, extensões ou provedores externos. Vulnerabilidades devem seguir a [Política de Segurança](./SECURITY.md).
 
 ## English
 
@@ -72,4 +72,4 @@ YomuDoom may request network access, notifications, background task execution, a
 
 ### Children, changes, and contact
 
-YomuDoom is not directed to children and does not intentionally collect their personal information. This policy will be updated if data behavior changes. General questions may be opened in [GitHub Issues](https://github.com/YomuDoom/YomuDoom/issues); the project does not provide support for external stores, extensions, or providers. Vulnerabilities must follow the [Security Policy](./SECURITY.md).
+YomuDoom is not directed to children and does not intentionally collect their personal information. This policy will be updated if data behavior changes. General questions may be opened in [GitHub Issues](https://github.com/Marco-arch/YomuDoom/issues); the project does not provide support for external stores, extensions, or providers. Vulnerabilities must follow the [Security Policy](./SECURITY.md).

@@ -51,7 +51,7 @@ test("renders the YomuDoom landing page", async () => {
   assert.match(html, /Downloads, histórico, backup e a retomada básica de leitura já faziam parte do Mihon/);
   assert.match(html, /Mantido por uma pessoa/);
   assert.doesNotMatch(html, /Usei IA na criação do ícone/);
-  assert.match(html, /github\.com\/YomuDoom\/YomuDoom\/releases\/latest/);
+  assert.match(html, /github\.com\/Marco-arch\/YomuDoom\/releases\/latest/);
   assert.match(html, /v\d+\.\d+\.\d+ · Android 8 ou mais recente/);
   assert.doesNotMatch(html, /v0\.21\.1\b/);
   assert.match(html, /og\.png/);
@@ -95,12 +95,12 @@ test("connects the official site to the GitHub repository in links and metadata"
   assert.equal(response.status, 200);
   const html = await response.text();
 
-  assert.match(html, /rel="canonical" href="https:\/\/yomudoom\.github\.io\/YomuDoom\/"/);
-  assert.match(html, /property="og:url" content="https:\/\/yomudoom\.github\.io\/YomuDoom\/"/);
+  assert.match(html, /rel="canonical" href="https:\/\/marco-arch\.github\.io\/YomuDoom\/"/);
+  assert.match(html, /property="og:url" content="https:\/\/marco-arch\.github\.io\/YomuDoom\/"/);
   assert.match(html, /YomuDoom no GitHub — código-fonte/);
   assert.match(html, /Repositório oficial no GitHub/);
   assert.match(html, /"@type":"SoftwareApplication"/);
-  assert.match(html, /"codeRepository":"https:\/\/github\.com\/YomuDoom\/YomuDoom"/);
-  assert.match(html, /"downloadUrl":"https:\/\/github\.com\/YomuDoom\/YomuDoom\/releases\/latest"/);
-  assert.match(html, /"sameAs":\["https:\/\/github\.com\/YomuDoom\/YomuDoom"\]/);
+  assert.match(html, /"codeRepository":"https:\/\/github\.com\/Marco-arch\/YomuDoom"/);
+  assert.match(html, /"downloadUrl":"https:\/\/github\.com\/Marco-arch\/YomuDoom\/releases\/latest"/);
+  assert.match(html, /"sameAs":\["https:\/\/github\.com\/Marco-arch\/YomuDoom"\]/);
 });

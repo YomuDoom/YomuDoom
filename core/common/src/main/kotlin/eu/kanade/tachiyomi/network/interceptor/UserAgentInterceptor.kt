@@ -14,7 +14,7 @@ class UserAgentInterceptor(
         return if (host.contains("mangadex.org", ignoreCase = true)) {
             val newRequest = originalRequest
                 .newBuilder()
-                .header("User-Agent", "YomuDoom/1.0 (https://github.com/YomuDoom/YomuDoom)")
+                .header("User-Agent", "YomuDoom/1.0 (https://github.com/Marco-arch/YomuDoom)")
                 .build()
             chain.proceed(newRequest)
         } else if (originalRequest.header("User-Agent").isNullOrEmpty()) {

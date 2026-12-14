@@ -26,4 +26,4 @@ Endpoint privado de escrita usado pela versão do site publicada no GitHub Pages
 
 6. Configure a variável do repositório GitHub `YOMUDOOM_METRICS_URL` com a URL publicada terminando em `/metrics`.
 
-O Worker aceita somente `POST /metrics` com origem `https://yomudoom.github.io`, eventos `page_view` ou `download_click` e idiomas `pt-BR` ou `en`. Não existe endpoint público para leitura.
+O Worker aceita somente `POST /metrics` com origem `https://marco-arch.github.io`, eventos `page_view` ou `download_click` e idiomas `pt-BR` ou `en`. Não existe endpoint público para leitura.

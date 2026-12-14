@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { type Language, useLanguage } from "./useLanguage";
 
-const DOWNLOAD_URL = "https://github.com/YomuDoom/YomuDoom/releases/latest";
-const REPOSITORY_URL = "https://github.com/YomuDoom/YomuDoom";
-const ISSUES_URL = "https://github.com/YomuDoom/YomuDoom/issues";
+const DOWNLOAD_URL = "https://github.com/Marco-arch/YomuDoom/releases/latest";
+const REPOSITORY_URL = "https://github.com/Marco-arch/YomuDoom";
+const ISSUES_URL = "https://github.com/Marco-arch/YomuDoom/issues";
 const MIHON_URL = "https://mihon.app/";
 const STRIPE_URL = "https://donate.stripe.com/9B6eVc41KdyJ3Qg4yN0Fi00";
 const PIX_KEY = "46da2cde-87ae-4a33-bc58-be969767dfa9";

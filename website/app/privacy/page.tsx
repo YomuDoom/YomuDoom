@@ -10,12 +10,12 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: {
-    canonical: "https://yomudoom.github.io/YomuDoom/privacy/",
+    canonical: "https://marco-arch.github.io/YomuDoom/privacy/",
   },
   openGraph: {
     title,
     description,
-    url: "https://yomudoom.github.io/YomuDoom/privacy/",
+    url: "https://marco-arch.github.io/YomuDoom/privacy/",
     images: [],
   },
   twitter: { title, description, images: [] },

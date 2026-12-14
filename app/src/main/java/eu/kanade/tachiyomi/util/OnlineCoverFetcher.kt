@@ -42,7 +42,7 @@ data class AvailableCover(
 object OnlineCoverFetcher {
 
     private val json = Json { ignoreUnknownKeys = true }
-    private const val USER_AGENT = "YomuDoom/1.0 (https://github.com/YomuDoom/YomuDoom)"
+    private const val USER_AGENT = "YomuDoom/1.0 (https://github.com/Marco-arch/YomuDoom)"
     private const val MANGADEX_PLACEHOLDER_MD5 = "694855f70d4887848147c6debe9c96dc"
 
     private val coverClient: OkHttpClient by lazy {

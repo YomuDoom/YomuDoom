@@ -3,9 +3,9 @@ import { headers } from "next/headers";
 import "./globals.css";
 
 const SITE_BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-const CANONICAL_URL = "https://yomudoom.github.io/YomuDoom/";
-const REPOSITORY_URL = "https://github.com/YomuDoom/YomuDoom";
-const RELEASE_URL = "https://github.com/YomuDoom/YomuDoom/releases/latest";
+const CANONICAL_URL = "https://marco-arch.github.io/YomuDoom/";
+const REPOSITORY_URL = "https://github.com/Marco-arch/YomuDoom";
+const RELEASE_URL = "https://github.com/Marco-arch/YomuDoom/releases/latest";
 
 const jsonLd = {
   "@context": "https://schema.org",
